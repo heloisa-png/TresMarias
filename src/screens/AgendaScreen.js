@@ -15,33 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 // Importando os componentes criados
 import EventoCard from '../componentes/EventoCard';
 import Botao from '../componentes/Botao';
-
-// Função para transformar DD/MM/AAAA em data
-function converterData(data) {
-
-  if (!data) return null;
-
-  const partes = data.split('/').map(Number);
-
-  if (partes.length !== 3) return null;
-
-  const [dia, mes, ano] = partes;
-
-  const resultado = new Date(ano, mes - 1, dia);
-
-  // Confere se a data é válida
-  if (
-    resultado.getFullYear() !== ano ||
-    resultado.getMonth() !== mes - 1 ||
-    resultado.getDate() !== dia
-  ) {
-    return null;
-  }
-
-  resultado.setHours(0, 0, 0, 0);
-
-  return resultado;
-}
+import { filtrarEventosPorPeriodo } from '../utils/eventos';
 
 // Tela inicial da agenda
 export default function AgendaScreen({
@@ -50,58 +24,12 @@ export default function AgendaScreen({
   administradoraAtiva,
 }) {
 
-  // Pega a data atual
-  const hoje = new Date();
-  hoje.setHours(0, 0, 0, 0);
-
-  // Procura o próximo evento
-  const proximosEventos = eventos
-
-    // Converte as datas dos eventos
-    .map(evento => ({
-      ...evento,
-      dataConvertida: converterData(evento.data),
-    }))
-
-    // Mantém os eventos de hoje ou futuros
-    .filter(evento =>
-      evento.dataConvertida &&
-      evento.dataConvertida >= hoje
-    )
-
-    // Organiza do mais próximo para o mais distante
-    .sort((a, b) =>
-      a.dataConvertida - b.dataConvertida
-    );
+  const proximosEventos = filtrarEventosPorPeriodo(eventos, 'proximos');
 
   // Seleciona o evento mais próximo
   const proximoEvento = proximosEventos[0] || null;
 
-  // Calcula a data de sete dias atrás
-  const seteDiasAtras = new Date(hoje);
-
-  seteDiasAtras.setDate(
-    seteDiasAtras.getDate() - 7
-  );
-
-  // Procura os eventos realizados nos últimos 7 dias
-  const ultimosEventos = eventos
-
-    .map(evento => ({
-      ...evento,
-      dataConvertida: converterData(evento.data),
-    }))
-
-    .filter(evento =>
-      evento.dataConvertida &&
-      evento.dataConvertida < hoje &&
-      evento.dataConvertida >= seteDiasAtras
-    )
-
-    // Organiza do mais recente para o mais antigo
-    .sort((a, b) =>
-      b.dataConvertida - a.dataConvertida
-    );
+  const ultimosEventos = filtrarEventosPorPeriodo(eventos, 'ultimos');
 
   // Seleciona o último evento realizado
   const ultimoEvento = ultimosEventos[0] || null;
@@ -141,7 +69,7 @@ export default function AgendaScreen({
 
           style={styles.botaoProximo}
 
-          onPress={() => abrirDetalhes(proximoEvento)}
+          onPress={() => navigation.navigate('ProximosEventos')}
 
         >
 
@@ -150,7 +78,7 @@ export default function AgendaScreen({
           </View>
 
           <Text style={styles.textoBotao}>
-            Próximo evento
+            Próximas festas
           </Text>
 
           <Text style={styles.descricaoBotao}>
@@ -168,7 +96,7 @@ export default function AgendaScreen({
 
           style={styles.botaoUltimo}
 
-          onPress={() => abrirDetalhes(ultimoEvento)}
+          onPress={() => navigation.navigate('UltimosEventos')}
 
         >
 
@@ -177,7 +105,7 @@ export default function AgendaScreen({
           </View>
 
           <Text style={styles.textoBotao}>
-            Último evento
+            Festas recentes
           </Text>
 
           <Text style={styles.descricaoBotao}>

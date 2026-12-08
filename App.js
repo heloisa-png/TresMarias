@@ -32,6 +32,7 @@ import CadastroEventoScreen from './src/screens/CadastroEventoScreen';
 import DetalhesEventoScreen from './src/screens/DetalhesEventoScreen';
 import AdministradorasScreen from './src/screens/AdministradorasScreen';
 import CalendarioScreen from './src/screens/CalendarioScreen';
+import EventosPeriodoScreen from './src/screens/EventosPeriodoScreen';
 
 // Criando os navegadores
 const Tab = createBottomTabNavigator();
@@ -454,6 +455,54 @@ export default function App() {
 
                 )}
 
+              </Stack.Screen>
+
+              <Stack.Screen
+                name="ProximosEventos"
+                options={{
+                  title: 'Próximas festas',
+                  headerStyle: {
+                    backgroundColor: '#FFFFFF',
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#F0E7CE',
+                  },
+                  headerTintColor: '#332B1D',
+                  headerTitleStyle: { fontWeight: '800', fontSize: 17 },
+                }}
+              >
+                {props => (
+                  <EventosPeriodoScreen
+                    {...props}
+                    eventos={eventos}
+                    periodo="proximos"
+                  />
+                )}
+              </Stack.Screen>
+
+              <Stack.Screen
+                name="UltimosEventos"
+                options={{
+                  title: 'Festas recentes',
+                  headerStyle: {
+                    backgroundColor: '#FFFFFF',
+                    elevation: 0,
+                    shadowOpacity: 0,
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#F0E7CE',
+                  },
+                  headerTintColor: '#332B1D',
+                  headerTitleStyle: { fontWeight: '800', fontSize: 17 },
+                }}
+              >
+                {props => (
+                  <EventosPeriodoScreen
+                    {...props}
+                    eventos={eventos}
+                    periodo="ultimos"
+                  />
+                )}
               </Stack.Screen>
 
             </Stack.Navigator>

@@ -12,6 +12,10 @@ import {
 
 // Importando o calendário
 import { Calendar } from 'react-native-calendars';
+import { converterData } from '../utils/eventos';
+
+const COR_FESTA_FUTURA = '#F2C94C';
+const COR_FESTA_PASSADA = '#6B7280';
 
 // Tela do calendário
 export default function CalendarioScreen({ eventos }) {
@@ -19,33 +23,45 @@ export default function CalendarioScreen({ eventos }) {
   // Guarda a data selecionada
   const [dataSelecionada, setDataSelecionada] = useState('');
 
-  // Transforma a data DD/MM/AAAA em AAAA-MM-DD
-  function converterData(data) {
-
-    const partes = data.split('/');
-
-    if (partes.length !== 3) {
-      return '';
-    }
-
-    const [dia, mes, ano] = partes;
-
-    return `${ano}-${mes}-${dia}`;
-  }
-
   // Cria as marcações dos dias que possuem festas
   const datasMarcadas = {};
+  const hoje = new Date();
+  hoje.setHours(0, 0, 0, 0);
 
   eventos.forEach(evento => {
 
-    const dataFormatada = converterData(evento.data);
+    const dataEvento = converterData(evento.data);
 
-    // Marca somente datas válidas no formato esperado
-    if (/^\d{4}-\d{2}-\d{2}$/.test(dataFormatada)) {
+    if (dataEvento) {
+      const dataFormatada = [
+        dataEvento.getFullYear(),
+        String(dataEvento.getMonth() + 1).padStart(2, '0'),
+        String(dataEvento.getDate()).padStart(2, '0'),
+      ].join('-');
+      const festaPassada = dataEvento < hoje;
+      const corDestaque = festaPassada
+        ? COR_FESTA_PASSADA
+        : COR_FESTA_FUTURA;
 
       datasMarcadas[dataFormatada] = {
         marked: true,
-        dotColor: '#D9A900',
+        dotColor: festaPassada
+          ? '#FFFFFF'
+          : '#8A6500',
+        selectedColor: corDestaque,
+        selectedTextColor: festaPassada
+          ? '#FFFFFF'
+          : '#332B1D',
+        customStyles: {
+          container: {
+            backgroundColor: corDestaque,
+            borderRadius: 16,
+          },
+          text: {
+            color: festaPassada ? '#FFFFFF' : '#332B1D',
+            fontWeight: '800',
+          },
+        },
       };
 
     }
@@ -54,11 +70,13 @@ export default function CalendarioScreen({ eventos }) {
 
   // Marca também a data que o usuário selecionou
   if (dataSelecionada) {
+    const marcacaoExistente = datasMarcadas[dataSelecionada] || {};
 
     datasMarcadas[dataSelecionada] = {
-      ...datasMarcadas[dataSelecionada],
+      ...marcacaoExistente,
       selected: true,
-      selectedColor: '#D9A900',
+      selectedColor: marcacaoExistente.selectedColor || '#E4BA35',
+      selectedTextColor: marcacaoExistente.selectedTextColor || '#332B1D',
     };
 
   }
@@ -66,7 +84,16 @@ export default function CalendarioScreen({ eventos }) {
   // Filtra as festas da data selecionada
   const festasDoDia = eventos.filter(evento => {
 
-    return converterData(evento.data) === dataSelecionada;
+    const dataEvento = converterData(evento.data);
+    if (!dataEvento) return false;
+
+    const dataFormatada = [
+      dataEvento.getFullYear(),
+      String(dataEvento.getMonth() + 1).padStart(2, '0'),
+      String(dataEvento.getDate()).padStart(2, '0'),
+    ].join('-');
+
+    return dataFormatada === dataSelecionada;
 
   });
 
@@ -81,6 +108,7 @@ export default function CalendarioScreen({ eventos }) {
 
       {/* Calendário mensal */}
       <Calendar
+        markingType="custom"
 
         style={styles.calendario}
 
@@ -110,6 +138,17 @@ export default function CalendarioScreen({ eventos }) {
         }}
 
       />
+
+      <View style={styles.legenda}>
+        <View style={styles.itemLegenda}>
+          <View style={[styles.pontoLegenda, styles.pontoFuturo]} />
+          <Text style={styles.textoLegenda}>Festas futuras</Text>
+        </View>
+        <View style={styles.itemLegenda}>
+          <View style={[styles.pontoLegenda, styles.pontoPassado]} />
+          <Text style={styles.textoLegenda}>Festas passadas</Text>
+        </View>
+      </View>
 
       {/* Título da lista de festas */}
       <Text style={styles.subtitulo}>
@@ -186,6 +225,33 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
+  },
+  legenda: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    columnGap: 18,
+    rowGap: 8,
+    marginTop: 14,
+  },
+  itemLegenda: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pontoLegenda: {
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    marginRight: 7,
+  },
+  pontoFuturo: {
+    backgroundColor: COR_FESTA_FUTURA,
+  },
+  pontoPassado: {
+    backgroundColor: COR_FESTA_PASSADA,
+  },
+  textoLegenda: {
+    color: '#786F5F',
+    fontSize: 12,
   },
   subtitulo: {
     fontSize: 18,
