@@ -11,14 +11,20 @@ export default function Botao({
   onPress,
   cor = '#F2C94C',
   corTexto = '#332B1D',
+  disabled = false,
 }) {
   return (
     <TouchableOpacity
-      style={[styles.botao, { backgroundColor: cor }]}
+      style={[
+        styles.botao,
+        { backgroundColor: cor },
+        disabled && styles.desabilitado,
+      ]}
       onPress={onPress}
       activeOpacity={0.78}
       accessibilityRole="button"
       accessibilityLabel={titulo}
+      disabled={disabled}
     >
       <Text style={[styles.texto, { color: corTexto }]}>{titulo}</Text>
     </TouchableOpacity>
@@ -39,6 +45,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.14,
     shadowRadius: 10,
     shadowOffset: { width: 0, height: 4 },
+  },
+  desabilitado: {
+    opacity: 0.6,
   },
   texto: {
     color: '#332B1D',

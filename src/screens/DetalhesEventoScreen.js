@@ -1,6 +1,6 @@
 
 // Importando React
-import React from 'react';
+import React, { useState } from 'react';
 
 // Importando componentes
 import {
@@ -9,10 +9,23 @@ import {
   ScrollView,
   StyleSheet,
   Alert,
+  Platform,
 } from 'react-native';
+import * as Print from 'expo-print';
+import * as Sharing from 'expo-sharing';
 
 // Importando botão
 import Botao from '../componentes/Botao';
+
+function escaparHtml(valor) {
+  return String(valor ?? '').replace(/[&<>"']/g, caractere => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  }[caractere]));
+}
 
 // Função para converter a data
 function converterData(data) {
@@ -47,6 +60,7 @@ export default function DetalhesEventoScreen({
   route,
   excluirEvento,
 }) {
+  const [gerandoPdf, setGerandoPdf] = useState(false);
 
   // Recebe o evento enviado pela agenda
   const { evento } = route.params;
@@ -74,6 +88,78 @@ export default function DetalhesEventoScreen({
       style: 'currency',
       currency: 'BRL',
     });
+
+  function criarHtmlEvento() {
+    const pessoas = evento.pessoas?.length
+      ? evento.pessoas.map(escaparHtml).join(', ')
+      : 'Nenhuma pessoa cadastrada';
+    const materiais = evento.materiais?.length
+      ? evento.materiais.map(escaparHtml).join(', ')
+      : 'Nenhum material cadastrado';
+
+    return `
+      <!DOCTYPE html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1" />
+          <style>
+            body { font-family: Arial, sans-serif; color: #332B1D; padding: 28px; }
+            h1 { font-size: 24px; margin-bottom: 24px; }
+            h2 { font-size: 16px; margin: 24px 0 8px; color: #786F5F; }
+            p { font-size: 16px; line-height: 1.5; margin: 6px 0; }
+            .preco { color: #16865B; font-size: 20px; font-weight: bold; }
+          </style>
+        </head>
+        <body>
+          <h1>${escaparHtml(evento.tipo)}</h1>
+          <h2>Situação do evento</h2>
+          <p>${status}</p>
+          <h2>Data</h2>
+          <p>${escaparHtml(evento.data)}</p>
+          <h2>Local</h2>
+          <p>${escaparHtml(evento.local)}</p>
+          <h2>Preço do evento</h2>
+          <p class="preco">${escaparHtml(precoFormatado)}</p>
+          <h2>Pessoas escaladas</h2>
+          <p>${pessoas}</p>
+          <h2>Materiais para levar</h2>
+          <p>${materiais}</p>
+        </body>
+      </html>
+    `;
+  }
+
+  async function baixarPdf() {
+    setGerandoPdf(true);
+
+    try {
+      const html = criarHtmlEvento();
+
+      if (Platform.OS === 'web') {
+        await Print.printAsync({ html });
+        return;
+      }
+
+      const { uri } = await Print.printToFileAsync({ html });
+      const compartilhamentoDisponivel = await Sharing.isAvailableAsync();
+
+      if (!compartilhamentoDisponivel) {
+        Alert.alert('PDF criado', `O arquivo foi salvo em ${uri}.`);
+        return;
+      }
+
+      await Sharing.shareAsync(uri, {
+        mimeType: 'application/pdf',
+        dialogTitle: 'Salvar ou compartilhar PDF',
+        UTI: 'com.adobe.pdf',
+      });
+    } catch (erro) {
+      Alert.alert('Erro', 'Não foi possível gerar o PDF da festa.');
+    } finally {
+      setGerandoPdf(false);
+    }
+  }
 
   // Função para excluir o evento
   function confirmarExclusao() {
@@ -259,7 +345,7 @@ export default function DetalhesEventoScreen({
       {/* Botão para editar */}
       <Botao
 
-        titulo="Editar evento"
+        titulo="Editar festa"
 
         onPress={() =>
           navigation.navigate('CadastroEvento', {
@@ -267,6 +353,19 @@ export default function DetalhesEventoScreen({
           })
         }
 
+        cor="#8A6500"
+
+        corTexto="#FFFFFF"
+
+      />
+
+      {/* Botão para baixar o PDF */}
+      <Botao
+        titulo={gerandoPdf ? 'Gerando PDF...' : 'Baixar em PDF'}
+        onPress={baixarPdf}
+        cor="#16865B"
+        corTexto="#FFFFFF"
+        disabled={gerandoPdf}
       />
 
       {/* Botão para excluir */}
@@ -295,7 +394,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   titulo: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: '800',
     color: '#332B1D',
     letterSpacing: -0.5,
@@ -319,10 +418,10 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#786F5F',
     marginBottom: 6,
-    fontSize: 13,
+    fontSize: 15,
   },
   texto: {
-    fontSize: 16,
+    fontSize: 17,
     color: '#4B4232',
     marginBottom: 16,
   },
@@ -336,19 +435,19 @@ const styles = StyleSheet.create({
     fontSize: 17,
   },
   subtitulo: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: '800',
     marginBottom: 13,
     color: '#332B1D',
   },
   item: {
-    fontSize: 15,
+    fontSize: 16,
     color: '#5D5445',
     marginBottom: 11,
     lineHeight: 22,
   },
   vazio: {
     color: '#786F5F',
-    fontSize: 14,
+    fontSize: 15,
   },
 });

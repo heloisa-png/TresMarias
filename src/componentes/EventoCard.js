@@ -4,6 +4,7 @@ import React from 'react';
 
 // Importando componentes
 import {
+  View,
   TouchableOpacity,
   Text,
   StyleSheet,
@@ -92,9 +93,11 @@ export default function EventoCard({
       </Text>
 
       {/* Acesso aos detalhes */}
-      <Text style={styles.detalhes}>
-        Ver detalhes →
-      </Text>
+      <View style={styles.detalhesContainer}>
+        <Text style={styles.detalhes}>
+          Ver detalhes →
+        </Text>
+      </View>
 
     </TouchableOpacity>
 
@@ -118,26 +121,35 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 5 },
   },
   titulo: {
-    fontSize: 19,
+    fontSize: 21,
     fontWeight: '700',
     color: '#332B1D',
     marginBottom: 11,
     letterSpacing: -0.3,
   },
   texto: {
-    fontSize: 14,
+    fontSize: 16,
     color: '#5D5445',
     marginBottom: 7,
   },
   status: {
     fontWeight: '800',
     marginTop: 8,
-    fontSize: 13,
+    fontSize: 15,
+  },
+  detalhesContainer: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#FFF4CC',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#E8D28A',
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    marginTop: 13,
   },
   detalhes: {
-    color: '#A87500',
+    color: '#765400',
     fontWeight: '800',
-    marginTop: 13,
-    fontSize: 13,
+    fontSize: 15,
   },
 });
